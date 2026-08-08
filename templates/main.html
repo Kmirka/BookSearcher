@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Головна</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,5..1200,300..900;1,5..1200,300..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/styles.css') }}">
+    <style>
+        .genre-filter {
+            cursor: pointer;
+            padding: 4px 0;
+            transition: color 0.15s ease, font-weight 0.15s ease;
+        }
+        .genre-filter:hover {
+            color: #a67c52;
+        }
+        .genre-filter.active {
+            font-weight: 700;
+            color: #a67c52;
+        }
+    </style>
+</head>
+<body class="main-page">
+
+    <header class="topbar">
+        <div class="logo">📚 BookNest</div>
+        <a class="btn-mybooks" href="{{ url_for('my_books') }}">Мої книги</a>
+    </header>
+
+    <div class="divider-full"></div>
+
+    <div class="content-wrap">
+
+        <section class="books-grid" id="booksGrid">
+            {% for book in books %}
+            <div class="book-card" data-genre="{{ book.genre }}">
+                <img src="{{ book.cover }}" alt="{{ book.title }}">
+                <p class="book-title">{{ book.title }}</p>
+            </div>
+            {% endfor %}
+        </section>
+
+        <aside class="genres-sidebar">
+            <h3>Жанри</h3>
+            <ul id="genresList">
+                <li class="genre-filter active" data-genre="all">Усі</li>
+                {% for genre in genres %}
+                <li class="genre-filter" data-genre="{{ genre }}">{{ genre }}</li>
+                {% endfor %}
+            </ul>
+        </aside>
+
+    </div>
+
+    <section class="authors-section">
+        <h3>Популярні автори</h3>
+        <div class="authors-row">
+            {% for author in authors %}
+            <div class="author-card">
+                <img src="{{ author.photo }}" alt="{{ author.name }}">
+                <p>{{ author.name }}</p>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+
+    <script>
+        (function () {
+            const genreItems = document.querySelectorAll('.genre-filter');
+            const bookCards = document.querySelectorAll('#booksGrid .book-card');
+
+            genreItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    const selected = item.dataset.genre;
+
+                    genreItems.forEach(i => i.classList.remove('active'));
+                    item.classList.add('active');
+
+                    bookCards.forEach(card => {
+                        const cardGenre = card.dataset.genre || '';
+                        const matches = selected === 'all' || cardGenre === selected;
+                        card.style.display = matches ? '' : 'none';
+                    });
+                });
+            });
+        })();
+    </script>
+
+</body>
+</html>

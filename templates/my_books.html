@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мої книги</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair:ital,opsz,wght@0,5..1200,300..900;1,5..1200,300..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles/styles.css') }}">
+    <style>
+        /* Стилі для живого превʼю книги — за бажанням перенесіть у styles.css */
+        .book-preview {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+            margin: 16px 0;
+            padding: 12px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+        .book-preview .book-thumb {
+            width: 80px;
+            height: auto;
+            flex-shrink: 0;
+        }
+        .book-preview.is-loading { opacity: 0.6; }
+        #preview-status.is-error { color: #b00020; }
+    </style>
+</head>
+<body class="main-page">
+
+    <header class="topbar">
+        <a class="logo" href="{{ url_for('main_menu') }}">📚 BookNest</a>
+        <a class="btn-mybooks" href="{{ url_for('logout') }}">Вийти ({{ username }})</a>
+    </header>
+
+    <div class="divider-full"></div>
+
+    <div class="container my-books-container">
+        <h2>Мої книги</h2>
+
+        <form method="POST" action="{{ url_for('my_books') }}" class="add-book-form" id="add-book-form">
+            <label>Назва:</label>
+            <input type="text" name="title" id="title-input" required>
+
+            <label>Автор:</label>
+            <input type="text" name="author" id="author-input">
+
+            <label>Статус:</label>
+            <select name="status">
+                <option value="to_read">Хочу прочитати</option>
+                <option value="read">Прочитано</option>
+            </select>
+
+            <!-- Приховані поля заповнюються JS-ом даними з живого превʼю,
+                 щоб при додаванні книги не робити повторний запит до API -->
+            <input type="hidden" name="genre" id="genre-input">
+            <input type="hidden" name="cover_url" id="cover-url-input">
+            <input type="hidden" name="description" id="description-input">
+            <input type="hidden" name="published_year" id="published-year-input">
+
+            <button type="submit">Додати книгу</button>
+        </form>
+        <p class="form-hint" id="preview-status">Жанр, обкладинку та опис підтягнемо автоматично, поки ви вводите назву й автора.</p>
+
+        <div id="book-preview" class="book-preview" style="display:none;">
+            <img id="preview-cover" class="book-thumb" src="" alt="">
+            <div class="book-info">
+                <strong id="preview-title"></strong>
+                <span id="preview-year"></span>
+                <br>
+                <span id="preview-genre" class="tag"></span>
+                <p id="preview-description" class="book-description"></p>
+            </div>
+        </div>
+
+        <hr>
+
+        {% if books %}
+        <ul class="my-books-list">
+            {% for book in books %}
+            <li>
+                {% if book.cover_url %}
+                <img class="book-thumb" src="{{ book.cover_url }}" alt="{{ book.title }}">
+                {% else %}
+                <div class="book-thumb book-thumb-placeholder">📖</div>
+                {% endif %}
+
+                <div class="book-info">
+                    <strong>{{ book.title }}</strong>
+                    {% if book.author %} — {{ book.author }}{% endif %}
+                    {% if book.published_year %} ({{ book.published_year }}){% endif %}
+                    <br>
+                    {% if book.genre %} <span class="tag">{{ book.genre }}</span>{% endif %}
+                    <span class="status {{ book.status }}">
+                        {{ "Прочитано" if book.status == "read" else "Хочу прочитати" }}
+                    </span>
+                    {% if book.description %}
+                    <p class="book-description">{{ book.description }}</p>
+                    {% endif %}
+                </div>
+
+                <form method="POST" action="{{ url_for('delete_my_book', book_id=book.id) }}">
+                    <button type="submit" class="btn-delete">Видалити</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p>Ви ще не додали жодної книги.</p>
+        {% endif %}
+    </div>
+
+    <script>
+        (function () {
+            const titleInput = document.getElementById('title-input');
+            const authorInput = document.getElementById('author-input');
+            const statusEl = document.getElementById('preview-status');
+            const previewBox = document.getElementById('book-preview');
+
+            const genreHidden = document.getElementById('genre-input');
+            const coverHidden = document.getElementById('cover-url-input');
+            const descriptionHidden = document.getElementById('description-input');
+            const yearHidden = document.getElementById('published-year-input');
+
+            const previewCover = document.getElementById('preview-cover');
+            const previewTitle = document.getElementById('preview-title');
+            const previewYear = document.getElementById('preview-year');
+            const previewGenre = document.getElementById('preview-genre');
+            const previewDescription = document.getElementById('preview-description');
+
+            let debounceTimer = null;
+            let activeController = null;
+
+            function clearHiddenFields() {
+                genreHidden.value = '';
+                coverHidden.value = '';
+                descriptionHidden.value = '';
+                yearHidden.value = '';
+            }
+
+            function hidePreview() {
+                previewBox.style.display = 'none';
+                clearHiddenFields();
+            }
+
+            function schedulePreview() {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(runPreview, 500);
+            }
+
+            async function runPreview() {
+                const title = titleInput.value.trim();
+                const author = authorInput.value.trim();
+
+                if (title.length < 2) {
+                    hidePreview();
+                    statusEl.textContent = 'Жанр, обкладинку та опис підтягнемо автоматично, поки ви вводите назву й автора.';
+                    statusEl.classList.remove('is-error');
+                    return;
+                }
+
+                // Скасовуємо попередній запит, якщо він ще виконується
+                if (activeController) activeController.abort();
+                activeController = new AbortController();
+
+                previewBox.classList.add('is-loading');
+                statusEl.textContent = 'Шукаємо інформацію про книгу…';
+                statusEl.classList.remove('is-error');
+
+                try {
+                    const params = new URLSearchParams({ title, author });
+                    const res = await fetch(`/api/preview-book?${params.toString()}`, {
+                        signal: activeController.signal,
+                    });
+
+                    if (!res.ok) throw new Error('preview request failed');
+                    const data = await res.json();
+
+                    genreHidden.value = data.genre || '';
+                    coverHidden.value = data.cover_url || '';
+                    descriptionHidden.value = data.description || '';
+                    yearHidden.value = data.published_year || '';
+
+                    if (data.cover_url || data.genre || data.description) {
+                        previewTitle.textContent = title;
+                        previewYear.textContent = data.published_year ? `(${data.published_year})` : '';
+                        previewGenre.textContent = data.genre || '';
+                        previewGenre.style.display = data.genre ? '' : 'none';
+                        previewDescription.textContent = data.description || '';
+
+                        if (data.cover_url) {
+                            previewCover.src = data.cover_url;
+                            previewCover.style.display = '';
+                        } else {
+                            previewCover.style.display = 'none';
+                        }
+
+                        previewBox.style.display = 'flex';
+                        statusEl.textContent = 'Знайдено! Дані додадуться разом із книгою.';
+                    } else {
+                        hidePreview();
+                        statusEl.textContent = 'Нічого не знайдено — книгу можна додати і без цих даних.';
+                    }
+                } catch (err) {
+                    if (err.name === 'AbortError') return; // новий запит уже в дорозі
+                    hidePreview();
+                    statusEl.textContent = 'Не вдалося отримати дані про книгу. Спробуйте ще раз.';
+                    statusEl.classList.add('is-error');
+                } finally {
+                    previewBox.classList.remove('is-loading');
+                }
+            }
+
+            titleInput.addEventListener('input', schedulePreview);
+            authorInput.addEventListener('input', schedulePreview);
+        })();
+    </script>
+
+</body>
+</html>

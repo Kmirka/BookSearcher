@@ -1,0 +1,342 @@
+* {
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f9;
+}
+
+/* ---------- Форми авторизації (реєстрація / вхід) ---------- */
+
+body:not(.main-page) {
+  display: flex;
+  justify-content: center;
+  /* padding-top: 30px; */
+  flex-direction: column;
+  align-items: center;
+}
+
+.container {
+  width: 400px;
+  background: white;
+  padding: 30px;
+  border-radius: 12px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+h2, h3 {
+  text-align: center;
+  color: #333;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+input, select {
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+button {
+  padding: 12px;
+  border: none;
+  border-radius: 8px;
+  background: #4f46e5;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+button:hover {
+  background: #4338ca;
+}
+
+hr {
+  margin: 25px 0;
+  border: none;
+  border-top: 1px solid #ddd;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+.form-error {
+  color: #dc2626;
+  text-align: center;
+  font-size: 14px;
+}
+
+.auth-switch {
+  text-align: center;
+  font-size: 14px;
+  color: #555;
+}
+
+.auth-switch a {
+  color: #4f46e5;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+/* ---------- Верхня панель (Головне меню / Мої книги) ---------- */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 40px;
+  background: white;
+}
+
+.logo {
+  font-size: 20px;
+  font-weight: bold;
+  color: #333;
+  text-decoration: none;
+}
+
+.btn-mybooks {
+  padding: 10px 20px;
+  border-radius: 8px;
+  background: #4f46e5;
+  color: white;
+  text-decoration: none;
+  font-size: 15px;
+  transition: 0.2s;
+}
+
+.btn-mybooks:hover {
+  background: #4338ca;
+}
+
+.divider-full {
+  width: 100%;
+  border-top: 1px solid #ddd;
+}
+
+/* ---------- Основний контент: книги зліва, жанри справа ---------- */
+
+.content-wrap {
+  display: flex;
+  gap: 30px;
+  padding: 30px 40px;
+  align-items: flex-start;
+}
+
+.books-grid {
+  flex: 3;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.book-card {
+  background: white;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: transform 0.2s;
+}
+
+.book-card:hover {
+  transform: translateY(-4px);
+}
+
+.book-card img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+  background: #eee;
+}
+
+.book-title {
+  margin: 10px 0 0;
+  font-size: 14px;
+  color: #333;
+}
+
+.genres-sidebar {
+  flex: 1;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.genres-sidebar h3 {
+  margin-top: 0;
+}
+
+.genres-sidebar li {
+  background: #f1f5f9;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  color: #333;
+  text-align: center;
+  cursor: pointer;
+  transition: 0.2s;
+}
+
+.genres-sidebar li:hover {
+  background: #e0e7ff;
+}
+
+/* ---------- Популярні автори ---------- */
+
+.authors-section {
+  padding: 20px 40px 60px;
+  text-align: center;
+}
+
+.authors-row {
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+  margin-top: 20px;
+}
+
+.author-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 120px;
+}
+
+.author-card img {
+  width: 100px;
+  height: 100px;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+.author-card p {
+  margin-top: 10px;
+  font-size: 14px;
+  color: #333;
+  text-align: center;
+}
+
+/* ---------- Сторінка "Мої книги" ---------- */
+
+.my-books-container {
+  width: 600px;
+  margin: 30px auto;
+}
+
+.add-book-form {
+  margin-bottom: 10px;
+}
+
+.form-hint {
+  text-align: center;
+  font-size: 13px;
+  color: #888;
+  margin-top: -5px;
+}
+
+.my-books-list li {
+  background: #f1f5f9;
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 10px;
+  color: #333;
+  display: flex;
+  gap: 15px;
+  align-items: flex-start;
+}
+
+.book-thumb {
+  width: 60px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background: #e2e8f0;
+}
+
+.book-thumb-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.book-info {
+  flex: 1;
+}
+
+.book-description {
+  font-size: 13px;
+  color: #555;
+  margin: 8px 0 0;
+  line-height: 1.4;
+}
+
+.my-books-list .tag {
+  background: #e0e7ff;
+  color: #4338ca;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  margin-left: 6px;
+}
+
+.my-books-list .status {
+  font-size: 12px;
+  margin-left: 10px;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.my-books-list .status.read {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.my-books-list .status.to_read {
+  background: #fef9c3;
+  color: #854d0e;
+}
+
+.btn-delete {
+  background: #dc2626;
+  padding: 6px 12px;
+  font-size: 13px;
+}
+
+.btn-delete:hover {
+  background: #b91c1c;
+}
+
+/* ---------- Адаптивність ---------- */
+
+@media (max-width: 900px) {
+  .content-wrap {
+    flex-direction: column;
+  }
+
+  .books-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 500px) {
+  .books-grid {
+    grid-template-columns: 1fr;
+  }
+}
